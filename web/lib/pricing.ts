@@ -1,8 +1,13 @@
 import type { BrandName } from "@/lib/brands";
 
+export type PlanBrand = {
+  name: BrandName;
+  label: string;
+};
+
 export type PlanFeature = {
   text: string;
-  brands?: BrandName[];
+  brands?: PlanBrand[];
 };
 
 export type Plan = {
@@ -30,13 +35,25 @@ export const plans: Plan[] = [
     emailsPerDay: 25,
     features: [
       { text: "Use your own OpenCode Go or Pro subscription" },
-      { brands: ["deepseek"], text: "DeepSeek V4.1 Flash plus any model your plan allows" },
-      { brands: ["gmail"], text: "Gmail connected — the agent writes and sends as you" },
       {
-        brands: ["meet", "calendar"],
-        text: "Google Meet and Calendar — books interviews for you",
+        brands: [{ name: "deepseek", label: "DeepSeek V4.1 Flash" }],
+        text: "plus any model your plan allows",
       },
-      { brands: ["github"], text: "GitHub connected — the agent reads your repos" },
+      {
+        brands: [{ name: "gmail", label: "Gmail" }],
+        text: "connected — the agent writes and sends as you",
+      },
+      {
+        brands: [
+          { name: "meet", label: "Google Meet" },
+          { name: "calendar", label: "Google Calendar" },
+        ],
+        text: "book interviews for you",
+      },
+      {
+        brands: [{ name: "github", label: "GitHub" }],
+        text: "connected — the agent reads your repos",
+      },
       { text: "Up to 25 outreach emails per day" },
       { text: "Unlimited job discovery, drafts, and reply tracking" },
     ],
@@ -53,13 +70,25 @@ export const plans: Plan[] = [
     emailsPerDay: 100,
     features: [
       { text: "No OpenCode account or API key needed" },
-      { brands: ["deepseek"], text: "DeepSeek V4.1 Flash, always available" },
-      { brands: ["gmail"], text: "Gmail connected — the agent writes and sends as you" },
       {
-        brands: ["meet", "calendar"],
-        text: "Google Meet and Calendar — books interviews for you",
+        brands: [{ name: "deepseek", label: "DeepSeek V4.1 Flash" }],
+        text: "always available",
       },
-      { brands: ["github"], text: "GitHub connected — the agent reads your repos" },
+      {
+        brands: [{ name: "gmail", label: "Gmail" }],
+        text: "connected — the agent writes and sends as you",
+      },
+      {
+        brands: [
+          { name: "meet", label: "Google Meet" },
+          { name: "calendar", label: "Google Calendar" },
+        ],
+        text: "book interviews for you",
+      },
+      {
+        brands: [{ name: "github", label: "GitHub" }],
+        text: "connected — the agent reads your repos",
+      },
       { text: "Up to 100 outreach emails per day" },
       { text: "Priority processing during discovery runs" },
     ],

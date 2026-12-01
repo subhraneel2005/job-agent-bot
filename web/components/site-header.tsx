@@ -22,12 +22,12 @@ export function SiteHeader() {
         <nav className="flex items-center gap-1">
           <Link
             href="/pricing"
-            className={buttonVariants({ variant: "ghost", size: "sm" })}
+            className={buttonVariants({ variant: "outline", size: "sm" })}
           >
             Pricing
           </Link>
           <ThemeToggle />
-          <Link href="/auth/sign-in" className={buttonVariants({ variant: "ghost", size: "sm" })}>
+          <Link href="/auth/sign-in" className={buttonVariants({ variant: "outline", size: "sm" })}>
             Sign in
           </Link>
           <Link href="/chat" className={buttonVariants({ size: "sm" })}>

@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
-import { BrandMark } from "@/components/brand-mark";
+import { BrandTag } from "@/components/brand-tag";
+import { FaqSection } from "@/components/faq-section";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { buttonVariants } from "@/components/ui/button";
@@ -129,10 +130,13 @@ export default function LandingPage() {
               See pricing
             </Link>
           </div>
-          <p className="mt-4 text-xs text-muted-foreground">
-            From ₹99/month · <BrandMark name="gmail" className="mx-0.5" /> Gmail and{" "}
-            <BrandMark name="meet" className="mx-0.5" /> Google Meet included
-          </p>
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5 text-xs text-muted-foreground">
+            <span>From ₹99/month ·</span>
+            <BrandTag name="gmail" label="Gmail" size="badge" />
+            <span>and</span>
+            <BrandTag name="meet" label="Google Meet" size="badge" />
+            <span>included</span>
+          </div>
         </section>
 
         <section className="border-y">
@@ -168,6 +172,8 @@ export default function LandingPage() {
             </Link>
           </div>
         </section>
+
+        <FaqSection />
       </main>
 
       <SiteFooter />

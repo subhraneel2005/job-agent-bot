@@ -2,7 +2,8 @@ import { CheckIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { BrandMark } from "@/components/brand-mark";
+import { BrandTag } from "@/components/brand-tag";
+import { FaqSection } from "@/components/faq-section";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { Badge } from "@/components/ui/badge";
@@ -15,24 +16,6 @@ export const metadata: Metadata = {
   description:
     "Two plans: bring your own OpenCode subscription for ₹99, or let Job Agent run the model for ₹199.",
 };
-
-const questions = [
-  {
-    question: "Do I need an OpenCode account?",
-    answer:
-      "Only on the ₹99 plan. The ₹199 plan runs on our OpenCode Go subscription, so there is nothing to connect or configure.",
-  },
-  {
-    question: "Is Gmail included?",
-    answer:
-      "Yes. Both plans connect your own Gmail and Google Calendar, so the agent sends and books as you. Disconnect whenever you want.",
-  },
-  {
-    question: "Can I cancel?",
-    answer:
-      "Anytime, from your account. There is no annual lock-in and no cancellation fee.",
-  },
-];
 
 export default function PricingPage() {
   return (
@@ -48,14 +31,12 @@ export default function PricingPage() {
             Two plans. One agent.
           </h1>
           <p className="mx-auto mt-5 max-w-xl text-base text-muted-foreground">
-            Bring your own OpenCode subscription, or let us run the model.{" "}
-            <BrandMark name="gmail" /> Gmail, <BrandMark name="meet" /> Google Meet,{" "}
-            <BrandMark name="calendar" /> Google Calendar, and <BrandMark name="github" /> GitHub
-            connect on both.
+            Bring your own OpenCode subscription, or let us run the model. Gmail, Google Meet,
+            Google Calendar, and GitHub connect on both.
           </p>
         </section>
 
-        <section className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6">
+        <section className="mx-auto w-full max-w-6xl px-4 pb-0 sm:px-6">
           <div className="grid gap-4 md:grid-cols-2">
             {plans.map((plan) => (
               <div
@@ -87,14 +68,19 @@ export default function PricingPage() {
                   {plan.features.map((feature) => (
                     <li key={feature.text} className="flex gap-2">
                       <CheckIcon
-                        className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+                        className="mt-1 size-4 shrink-0 text-muted-foreground"
                         aria-hidden="true"
                       />
-                      <span>
+                      <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1.5">
                         {feature.brands?.map((brand) => (
-                          <BrandMark key={brand} name={brand} className="mr-1" />
+                          <BrandTag key={brand.name} name={brand.name} label={brand.label} />
                         ))}
-                        {feature.text}
+                        {feature.brands?.length ? (
+                          <span aria-hidden="true" className="text-muted-foreground">
+                            ·
+                          </span>
+                        ) : null}
+                        <span>{feature.text}</span>
                       </span>
                     </li>
                   ))}
@@ -115,16 +101,9 @@ export default function PricingPage() {
               </div>
             ))}
           </div>
-
-          <div className="mt-14 grid gap-8 border-t pt-10 sm:grid-cols-3">
-            {questions.map((item) => (
-              <div key={item.question} className="space-y-1.5">
-                <h2 className="text-sm font-semibold">{item.question}</h2>
-                <p className="text-sm text-muted-foreground">{item.answer}</p>
-              </div>
-            ))}
-          </div>
         </section>
+
+        <FaqSection />
       </main>
 
       <SiteFooter />
