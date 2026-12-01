@@ -65,6 +65,14 @@ export const config = {
     sources: list("SOURCES"),
     webSearchRss: list("WEB_SEARCH_RSS"),
   },
+  crawl4ai: {
+    apiKey: env("CRAWL4AI_API_KEY") ?? "",
+    baseUrl: env("CRAWL4AI_BASE_URL") ?? "https://api.crawl4ai.com",
+    maxPerMinute: num("CRAWL4AI_MAX_PER_MINUTE", 8),
+    maxConcurrent: num("CRAWL4AI_MAX_CONCURRENT", 2),
+    cacheMinutes: num("CRAWL4AI_CACHE_MINUTES", 30),
+    timeoutMs: num("CRAWL4AI_TIMEOUT_MS", 20_000),
+  },
   memory: {
     ragDimensions: num("RAG_DIMENSIONS", 512),
     ragChunkChars: num("RAG_CHUNK_CHARS", 900),

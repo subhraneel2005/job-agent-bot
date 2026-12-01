@@ -22,14 +22,15 @@ import { schedulerState } from "../discovery/scheduler";
 import { getUserSearchProfile } from "../discovery/profile";
 import { findContacts, contactLine } from "../actions/contacts";
 import { scanCareerPage } from "../actions/careers";
+import { webSearch } from "../utils/crawl4ai";
 import { deliverOutreach, draftOutreach, formatDraft, type Channel } from "../actions/email";
 import { draftFollowUps, pipelineText, dueFollowUps } from "../actions/pipeline";
 import { isDryRun, runtimeMinFit, runtimeTopN } from "../runtime/settings";
-import type { ProgressReporter } from "../telegram/progress";
+import type { ProgressSink } from "../agent/progress";
 
 export type ToolContext = {
   chatId: number;
-  reporter: ProgressReporter;
+  reporter: ProgressSink;
   runId: string;
 };
 
@@ -331,6 +332,66 @@ const careerPageTool: AgentTool = {
   },
 };
 
+const searchesByRun = new Map<string, { count: number; at: number }>();
+const MAX_SEARCHES_PER_RUN = 3;
+
+const webSearchTool: AgentTool = {
+  type: "function",
+  function: {
+    name: "web_search",
+    description:
+      "Search the live web for fresh facts: funding rounds, recently funded startups, hiring pages, company details, salaries, or news. Use one specific query per need; results are cached and credits are limited, so do not repeat a search.",
+    parameters: {
+      type: "object",
+      properties: {
+        query: {
+          type: "string",
+          description:
+            "Specific search query, e.g. 'AI infrastructure startups series A 2026'",
+        },
+        limit: {
+          type: "number",
+          description: "Number of results, 1-10 (default 6)",
+        },
+        fresh: {
+          type: "boolean",
+          description: "Skip the 30-minute cache (rarely needed)",
+        },
+      },
+      required: ["query"],
+    },
+  },
+  label: (args) => `Searching the web for "${String(args.query ?? "").slice(0, 60)}"`,
+  async run(args, ctx) {
+    const query = str(args, "query");
+    if (!query) throw new Error("query is required");
+
+    const now = Date.now();
+    for (const [runId, entry] of searchesByRun) {
+      if (now - entry.at > 10 * 60_000) searchesByRun.delete(runId);
+    }
+    const used = searchesByRun.get(ctx.runId);
+    if (used && used.count >= MAX_SEARCHES_PER_RUN) {
+      return {
+        content: `Web search limit reached for this run (${MAX_SEARCHES_PER_RUN}). Use the results you already have.`,
+      };
+    }
+    searchesByRun.set(ctx.runId, { count: (used?.count ?? 0) + 1, at: now });
+
+    const limit = Math.min(10, Math.max(1, numArg(args, "limit") ?? 6));
+    const result = await webSearch(query, { limit, fresh: args.fresh === true });
+    if (!result.results.length) return { content: `No web results for "${query}".` };
+    const lines = result.results.map(
+      (hit, index) => `${index + 1}. ${hit.title}\n${hit.url}\n${hit.snippet}`
+    );
+    return {
+      content: `Web results for "${query}":\n${lines.join("\n\n")}${
+        result.cached ? "\n\n(from cache)" : ""
+      }`,
+    };
+  },
+};
+
 const draftOutreachTool: AgentTool = {  type: "function",
   function: {
     name: "draft_outreach",
@@ -545,6 +606,7 @@ export const agentTools: AgentTool[] = [
   scoreOpportunitiesTool,
   findContactsTool,
   careerPageTool,
+  webSearchTool,
   draftOutreachTool,
   sendOutreachTool,
   pipelineTool,
