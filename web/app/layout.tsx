@@ -12,16 +12,7 @@ export const metadata: Metadata = {
   description: "A personal job-hunting agent that finds startups and drafts outreach for you.",
 };
 
-function socialProviders(): AuthSocialProvider[] {
-  const providers: AuthSocialProvider[] = [];
-  if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
-    providers.push("google");
-  }
-  if (process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET) {
-    providers.push("github");
-  }
-  return providers;
-}
+const socialProviders: AuthSocialProvider[] = ["google", "github"];
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -37,7 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           enableSystem
           disableTransitionOnChange
         >
-          <Providers socialProviders={socialProviders()}>{children}</Providers>
+          <Providers socialProviders={socialProviders}>{children}</Providers>
         </ThemeProvider>
       </body>
     </html>
