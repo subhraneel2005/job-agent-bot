@@ -8,6 +8,9 @@
     "dev": "bun --hot index.ts",
     "check": "bun run index.ts --check",
     "setup:whisper": "mkdir -p models && [ -f models/ggml-base.en.bin ] || curl -L -o models/ggml-base.en.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.en.bin",
+    "web:dev": "cd web && npm run dev",
+    "web:build": "cd web && npm run build",
+    "web:typecheck": "cd web && npx tsc --noEmit",
     "test": "bun test",
     "typecheck": "bunx tsc --noEmit"
   },
