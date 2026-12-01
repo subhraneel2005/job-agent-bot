@@ -352,9 +352,9 @@ tail -f data/agent.log
 
 ## 12. What is not included
 
-This repository is the Telegram bot only.
+This guide covers the Telegram bot. The optional web app lives in `web/` and runs its own API inside Next.js.
 
-- No web app, Gmail OAuth, or calendar booking yet.
+- No Gmail OAuth, calendar booking, or billing yet.
 - No multi-tenant isolation beyond chat IDs; it is designed for one person or a small allowlist.
 - No Dockerfile. Use systemd or launchd.
-- No hosted billing or pricing.
+- The web app's local session store is file-based; use a database or secret manager in production.

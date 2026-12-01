@@ -122,6 +122,7 @@ Messages cap at one emoji and are split into 4k chunks. The agent is instructed 
 - [x] Dedupe, freshness filtering, heuristic + LLM fit scoring, feedback loop
 - [x] Daily digest with inline Open / Draft / Save / 👍 / 👎 / Skip buttons
 - [x] Contact discovery, tone-matched drafts, revision by chat, Resend sending behind DRY_RUN
+- [x] Minimal iMessage-style web chat with OpenCode device sign-in
 - [x] Follow-up cadence, pipeline tracking, weekly summary
 - [x] Run log, health check, DB backups, graceful shutdown, message retry/chunking
 - [x] Self-healing SQLite: reopens and recreates the schema if the DB file disappears
@@ -195,6 +196,25 @@ Full guide: **[SELF_HOSTING.md](SELF_HOSTING.md)** — server setup, systemd/lau
 
 ---
 
+## Web app
+
+`web/` contains a minimal, iMessage-style chat UI for the same agent. The agent API now lives inside the Next.js app as route handlers, using Node SQLite and the same discovery, scoring, and outreach pipeline.
+
+```bash
+cd web && npm install
+npm run dev              # web app + API on localhost:3000
+```
+
+Open `http://localhost:3000` and sign in or create an account. Authentication is handled by Better Auth (email/password, plus Google and GitHub when configured) on a local SQLite database. Then click **Connect** to sign in to your OpenCode Console account. If you do not connect, the web app falls back to the root `.env` `OPENCODE_API_KEY`.
+
+Set `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` in `web/.env`, then add `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` and/or `GITHUB_CLIENT_ID`/`GITHUB_CLIENT_SECRET` to enable social sign-in. See [web/README.md](web/README.md#authentication) for the callback URLs.
+
+Set `CRAWL4AI_API_KEY` in the root `.env` to give the agent a live `web_search` tool. It is rate-limited to stay inside the free tier and caches identical queries for 30 minutes.
+
+See **[web/README.md](web/README.md)** for architecture, environment overrides, and production notes.
+
+---
+
 ## Commands
 
 Typing `/` opens Telegram's inline command menu (registered with `setMyCommands` on startup).
@@ -249,6 +269,10 @@ All settings are optional except the two secrets. Full template in [`.env.exampl
 | `CAREER_SCAN_LIMIT` | `3` | Companies whose career pages are scanned per run |
 | `SOURCES` | all | Comma-separated source names |
 | `WEB_SEARCH_RSS` | empty | Extra RSS feed URLs |
+| `CRAWL4AI_API_KEY` | empty | Enables live web search for the agent (Crawl4AI Cloud) |
+| `CRAWL4AI_MAX_PER_MINUTE` | `8` | Client-side web-search cap (free tier allows 10/min) |
+| `CRAWL4AI_MAX_CONCURRENT` | `2` | Parallel web searches |
+| `CRAWL4AI_CACHE_MINUTES` | `30` | Reuse identical searches |
 | `DRY_RUN` | `true` | Never actually send email |
 | `RESEND_API_KEY` | empty | Enables live sending |
 | `EMAIL_FROM`, `EMAIL_REPLY_TO` | — | Sender identity |
@@ -274,6 +298,12 @@ job-agent-bot/
 ├── index.ts                  # bot bootstrap, handlers, callbacks, scheduler
 ├── config.ts                 # env parsing + defaults
 ├── logger.ts                 # structured logs
+├── web/                      # Next.js chat UI + API routes
+│   ├── app/api/              # chat, health, OpenCode auth
+│   ├── components/chat/      # chat, rich text, OpenCode dialog
+│   ├── components/ui/        # shadcn components
+│   ├── lib/api/              # agent, memory, discovery, actions
+│   └── lib/server/           # sessions and OpenCode OAuth
 ├── agent/
 │   ├── loop.ts               # tool-calling agent loop + sessions
 │   └── tools.ts              # memory, discovery, scoring, outreach tools

@@ -1,6 +1,6 @@
 # Product strategy: website, Gmail, Calendar, and pricing
 
-**Status: future work.** This document is not implemented in the current Telegram bot. It captures the planned website direction, Gmail/Calendar automation, and pricing so we can return to it later.
+**Status: partially implemented.** The website chat UI and OpenCode device sign-in are implemented in `web/` and `server.ts`. Gmail, Calendar, billing, and the pricing plans below are still future work.
 
 Do not link this file from the README.
 
