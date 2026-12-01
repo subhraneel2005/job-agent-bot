@@ -1,0 +1,52 @@
+{
+  "compilerOptions": {
+    "target": "ES2017",
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "react-jsx",
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@/*": [
+        "./*"
+      ]
+    }
+  },
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts",
+    "**/*.mts"
+  ],
+  "exclude": [
+    "node_modules",
+    "components/auth/admin",
+    "components/auth/api-key",
+    "components/auth/oauth-provider",
+    "components/auth/organization",
+    "components/auth/passkey",
+    "lib/auth/admin-plugin.ts",
+    "lib/auth/api-key-plugin.ts",
+    "lib/auth/oauth-provider-plugin.ts",
+    "lib/auth/organization-plugin.tsx",
+    "lib/auth/passkey-plugin.ts"
+  ]
+}
