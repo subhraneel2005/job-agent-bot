@@ -5,7 +5,7 @@ import { getProfile, listFacts } from "../memory/db";
 import { recall } from "../memory/rag";
 import { getUserSearchProfile } from "../discovery/profile";
 import { isDryRun, runtimeCron } from "../runtime/settings";
-import type { ProgressReporter } from "../telegram/progress";
+import type { ProgressSink } from "../agent/progress";
 import { findTool, toolDefinitions } from "./tools";
 
 type SessionMessage = { role: "user" | "assistant"; content: string };
@@ -19,7 +19,7 @@ export function sessionSize(chatId: number): number {
   return sessions.get(chatId)?.length ?? 0;
 }
 
-function systemPrompt(chatId: number, userText: string): string {
+function systemPrompt(chatId: number, userText: string, surface: "telegram" | "web"): string {
   const profile = getUserSearchProfile(chatId);
   const rawProfile = getProfile(chatId);
   const facts = listFacts(chatId)
@@ -36,13 +36,15 @@ function systemPrompt(chatId: number, userText: string): string {
     timeStyle: "short",
   }).format(new Date());
 
-  return `You are the user's personal autonomous job-hunting agent, controlled entirely through Telegram.
+  const channel = surface === "web" ? "a web chat" : "Telegram";
+
+  return `You are the user's personal autonomous job-hunting agent, controlled through ${channel}.
 
 Core loop: know me -> find relevant companies -> take job-search actions for me.
 You are not a job scraper; you use persistent memory about the user to judge fit and act.
 
 Current time: ${now} (${config.timezone}).
-Discovery sources: Y Combinator, Hacker News, Product Hunt, TechCrunch/funding news, Remotive, Remote OK, GitHub, career pages, RSS.
+Discovery sources: Y Combinator, Hacker News, Product Hunt, TechCrunch/funding news, Remotive, Remote OK, GitHub, career pages, RSS, and live web search (Crawl4AI).
 Discovery cadence: ${runtimeCron()} in ${config.timezone}.
 Email sending: ${isDryRun() ? "DRY_RUN is ON (nothing is actually sent)" : "DRY_RUN is OFF"}.
 
@@ -61,12 +63,13 @@ ${memories || "(none yet)"}
 RULES
 - Answer first. No preamble, no filler, no restating the question.
 - Keep normal replies under 100 words. Go longer only for a draft or when asked.
-- Format for Telegram: **bold**, _italic_, \`code\`, - bullets, 1. numbered, > quote, [label](url).
+- Format for the chat UI: **bold**, _italic_, \`code\`, - bullets, 1. numbered, > quote, [label](url).
 - Never use # headings, Markdown tables, or --- rules.
 - At most one emoji in the whole message, preferably none.
 - One idea per line. Never send a wall of text.
 - When the user reveals a durable preference, experience, or constraint, call remember_fact.
 - Use tools instead of guessing. Never invent companies, funding, contacts, or sent emails.
+- Use web_search sparingly: at most 3 queries per request, and only for facts the saved data does not already hold.
 - Only say an email was sent if the send tool reported success.
 - Prefer drafting first, then ask for confirmation. Never auto-send when DRY_RUN is off unless the user explicitly confirmed.
 - When discovery returns nothing, say so plainly and mention failed sources.`;
@@ -75,13 +78,14 @@ RULES
 export type AgentInput = {
   chatId: number;
   text: string;
-  reporter: ProgressReporter;
+  reporter: ProgressSink;
   runId: string;
+  surface?: "telegram" | "web";
   imageDataUrl?: string;
 };
 
 export async function runAgent(input: AgentInput): Promise<string> {
-  const { chatId, reporter, runId } = input;
+  const { chatId, reporter, runId, surface = "telegram" } = input;
   const history = sessions.get(chatId) ?? [];
 
   const userContent: string | ContentPart[] = input.imageDataUrl
@@ -92,7 +96,7 @@ export async function runAgent(input: AgentInput): Promise<string> {
     : input.text;
 
   const messages: ChatMessage[] = [
-    { role: "system", content: systemPrompt(chatId, input.text) },
+    { role: "system", content: systemPrompt(chatId, input.text, surface) },
     ...history.map((m) => ({ role: m.role, content: m.content }) as ChatMessage),
     { role: "user", content: userContent },
   ];
@@ -106,7 +110,7 @@ export async function runAgent(input: AgentInput): Promise<string> {
       tools: toolDefinitions,
       temperature: 0.4,
       maxTokens: 4096,
-      session: `telegram-${chatId}`,
+      session: `${surface}-${chatId}`,
     });
 
     if (message.tool_calls?.length) {

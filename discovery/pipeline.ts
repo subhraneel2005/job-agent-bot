@@ -6,7 +6,7 @@ import {
   type Opportunity,
 } from "../memory/db";
 import { daysAgo, isoDate } from "../utils/http";
-import type { ProgressReporter } from "../telegram/progress";
+import type { ProgressSink } from "../agent/progress";
 import { getUserSearchProfile } from "./profile";
 import { scoreOpportunities, type ScoredOpportunity } from "./score";
 import { getAdapters } from "./sources";
@@ -54,7 +54,7 @@ function titleFor(source: string): string {
 export async function runDiscovery(opts: {
   chatId: number;
   sources?: string[];
-  reporter?: ProgressReporter;
+  reporter?: ProgressSink;
   limit?: number;
   freshnessDays?: number;
   score?: boolean;

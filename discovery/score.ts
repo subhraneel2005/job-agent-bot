@@ -4,7 +4,7 @@ import { feedbackCounts, listFacts, updateOpportunityScore, type Opportunity } f
 import { recall } from "../memory/rag";
 import { daysAgo } from "../utils/http";
 import { getUserSearchProfile } from "../discovery/profile";
-import type { ProgressReporter } from "../telegram/progress";
+import type { ProgressSink } from "../agent/progress";
 
 export type ScoredOpportunity = { opportunity: Opportunity; score: number; rationale: string };
 
@@ -139,7 +139,7 @@ function parseScores(text: string): LlmScore[] {
 export async function scoreOpportunities(
   chatId: number,
   opportunities: Opportunity[],
-  reporter?: ProgressReporter,
+  reporter?: ProgressSink,
   useLlm = true
 ): Promise<ScoredOpportunity[]> {
   if (!opportunities.length) return [];
